@@ -21,6 +21,29 @@ Logged = decided. Open items sit at the end of each week. The long Week 1 versio
 
 **Out of scope:** causal effects of requests, language splits, requester-level analysis (not in the data).
 
+## Findings
+
+### RQ2: why do notes fail?
+
+**Answer.** Most notes (about 82%) end with no verdict. Through early 2026 the main cause was notes that were rated but never reached consensus. Since about April 2026 it is increasingly notes that never get enough ratings, because rating attention has thinned while AI writers now produce about half of all notes.
+
+1. **Most notes get no verdict.** Published 11.4% (8.8% counting deleted notes); Unresolved 58.4%, Under-rated 21.5%, Near miss 1.9%. *(Table 1)*
+2. **The main reason shifted in 2026.** Under-rated rose from 20.2% to 28.8% (Mar to Aug 2026). Under the strict 10-rating rule it rose from 33.1% to 44.7% and overtook Unresolved (about 37.9%) from about April. *(Figs 1, 2)*
+3. **Rating attention thinned for everyone.** Median ratings per human note fell from 35 to 15 (Sep 2025 to Aug 2026). About 85% of the rise in Under-rated is within author type; 15% comes from AI notes' growing share. *(Fig 3)*
+4. **AI writers are central, but their notes get fewer ratings once AI is at scale.** They wrote about 48% of notes (Sep to Oct 2026) and about 56% of Helpful notes (Jun 2026). With deleted notes counted they are Published more often than human notes (9 to 10% vs. 5 to 7%) but get fewer ratings (median 9 vs. 15). The gap appeared only from Mar and Apr 2026 and is not explained by timing, note order, media, or request level. *(Fig 3, Table 3)*
+
+### RQ1: do requests lead to fast notes?
+
+**Answer.** Mostly no. Most requested posts never get a note. Where one comes, it comes within minutes to hours, mostly from AI writers. When a post reaches the in-app alert with no note, about half get one within a day: AI writers within the first hour, humans over the following day. Descriptive only.
+
+1. **Most requested posts get no note.** Within 72 hours of the first request: XL only 10.0%, Large 36.1%, Small/in-app 66.6%. Higher request levels also mark more visible posts. *(Fig 4a, Table 2)*
+2. **When a note comes, it comes fast.** Median 0.2 to 0.8 hours; about 80% of notes on XL-only and Large posts arrive in the first hour; AI wrote 56 to 72% of first notes within a day. *(Fig 4a)*
+3. **At in-app display, about half still get a first note within a day.** 35.3% already had one; of the other 14,739 posts, 46.3% got one within 6 hours and 52.4% within 24 hours. AI first notes plateau near 28% within an hour; other first notes rise steadily to about 24% by 24 hours. *(Fig 4b)*
+
+**Limits.** Observational data with no post views; deleted AI notes (about 20%) are missing from first-note timing; AI authors identified by current enrollment state; scoring rules changed many times; the request file is post-level with about 75 days of coverage.
+
+**Paper figures and tables.** Fig 1 monthly fates; Fig 2 Under-rated baseline vs. strict; Fig 3 author type; Fig 4 RQ1 curves (a, b); Table 1 fate definitions and shares; Table 2 RQ1 results; Table 3 AI vs. human notes. Appendix: sensitivity runs, ratings-gap strata and regression, data and rule-change dates, the Jul 2024 data break.
+
 ## Glossary
 
 | Term | Meaning |
@@ -80,31 +103,74 @@ Logged = decided. Open items sit at the end of each week. The long Week 1 versio
 
 - None.
 
+## Week 3: figures, sensitivity and results
+
+### Decisions
+
+| ID | Decision | Notes |
+|---|---|---|
+| W3-1 | **RQ1 is reported as cumulative curves:** the share of at-risk posts with a first note by hours since eligibility (5 minutes to 72 hours, log time axis), by highest feed reached (RQ1a) and for the in-app group split by AI vs. other first note (RQ1b). A variant ignores media notes. | No censoring is needed: every post has at least 13 days of follow-up. Built by `15_rq1_curves.py`. |
+| W3-2 | **The AI ratings gap is reported as appearing with AI scale, not as a constant AI penalty.** AI notes' median ratings were at or above human notes' until Feb 2026, fell below in Mar, and dropped to 8 to 11 from Apr 2026 as AI grew from 17.5% to 39% of notes. | This weakens the 'raters avoid AI-labeled notes' explanation. Feed expansion to lower-attention posts and limited rating capacity are untested hypotheses; post views are not in the data. |
+| W3-3 | **Under-rated keeps fewer than 5 ratings as the baseline, and the strict line (fewer than 10 ratings from 2025-03-27) is always shown beside it** in figures and headline claims, worded to hold under both. | 5 is the documented minimum for any status and keeps the series comparable across the Mar 2025 rule change; 10 is the practical Helpful bar. Under the strict rule Under-rated overtakes Unresolved from about Apr 2026. |
+| W3-4 | **The headline findings are those in the Findings section** (one answer and three or four supporting points per RQ). The figures and tables listed there go in the paper; all other results go in an appendix. | Detail for every number is in `data/derived/*.md`. |
+
+### Open items
+
+- None.
+
+## Week 4: write-up
+
+### Decisions
+
+| ID | Decision | Notes |
+|---|---|---|
+| W4-1 | **Paper format:** ACM `sigconf` in LaTeX on Overleaf, aiming for 6 to 7 pages. Skeleton, references and figures are in `paper_for_overleaf.zip`. | Figures take about 2 pages, tables 0.5 and references about 1. Text is about 950 words a page, so we target about 2,700 words of text; trim figures if it runs over. |
+| W4-2 | **Title and authors:** "More Notes, Fewer Ratings: Why Community Notes Fail as AI Writers Scale"; Luke Smith, Avni Gupta, Lawrence Li (University of Chicago). | Confirmed by the team. |
+| W4-3 | **The paper has three appendices:** A marker key for Figure 1 and the July 2024 break, B ratings-gap checks, C sensitivity runs. All references are complete: Pilarski 2024 pages and volume come from the Chuai et al. (CHI '26) reference list. | 6 pages with the appendices (main text ends on page 5), compiled with substitute fonts, so recheck on Overleaf. |
+| W4-4 | **Formatting fix:** the four figures are redrawn at their final printed size (6 to 7 pt text, vector PDF) by `18_paper_figures.py`; Figures 3 and 4 become full-width strips and Figure 4 is one image with two panels. Float rules are relaxed so pages fill. | With the real ACM fonts the old figures were scaled to unreadable text and one float page was left mostly empty. Layout tested at 6 pages with stand-in data. |
+| W4-5 | **The paper is accepted by the team** after the Overleaf recheck; the final PDF is downloaded from Overleaf. | Formatting confirmed correct (whitespace, fonts, page count). |
+
+### Open items
+
+- None.
+
+## Week 5: video and submission
+
+### Decisions
+
+| ID | Decision | Notes |
+|---|---|---|
+| W5-1 | **Video plan:** 3 minutes at most, a narrated slideshow of 7 slides built from the paper's figures, with the three of us speaking in turn, in plain conversational language. | Script and deck cover every main finding in the paper and are checked against it: `community_notes_video.pptx` and `video_script.md` (about 2:55). |
+
+### Open items
+
+- Check how the course wants the video submitted (file or link).
+- Step 2: team reviews the script and slides.
+- Step 3: record.
+- Step 4: trim to length, export.
+- Step 5: final submission checklist (paper PDF, video).
+- Optional: check X's terms of use for the public data.
+
 ## C. Changes from the proposal
 
 - RQ1 is descriptive and uses a different clock; RQ3 is dropped; language splits and Zenodo are dropped.
-- The first look at the data does not support the expected result that under-rating causes most failures (main window: 21.5% under-rated vs. 58.4% rated but unresolved).
+- The expected result (under-rating causes most failures) holds only since about April 2026 and only under the strict 10-rating rule; before that, rated-but-unresolved notes dominate.
 - Three papers already study requests, none of them AI writers, and they used per-request data that no longer exists in the public file.
 
 ## D. Key facts
 
-- Tables: 3.25M notes, 3.46M in status history, 240.3M ratings, 1.51M users, 517,786 requested posts. About 8.4% of notes are currently Helpful.
+- Data: 3.25M notes, 3.46M in status history, 240.3M ratings, 1.51M users, 517,786 requested posts. About 8.4% of notes are currently Helpful.
 - Scoring rule changes to mark on plots: 2025-03-27, 04-08, 05-28, 06-30, 11-10; 2026-06-30, 07-28, 08-03, 09-21.
 - Display criteria: MAX(4, views/25,000) requests, or 2 medium-score requestors, or 1 high-score requestor; shown 24 hours; requesting needs a verified phone number.
-- Ratings per new note fell from about 114 (Sep 2025) to about 42 (Aug and Sep 2026).
-- Fates in the main window (main population, 1,222,673 notes): Published 11.4%, Published-then-removed 2.4%, Rated not helpful 4.3%, Near miss 1.9%, Unresolved 58.4%, Under-rated 21.5%. Fate-table totals match the earlier full-table check exactly.
-- Monthly trend (main population): Under-rated rose from about 20% (Mar 2026) to 26.5% (Apr 2026) and 29 to 30% (Aug and Sep 2026), while Unresolved fell from about 59% to about 54%; this starts the same month AI notes jumped from 14% to 37% of all notes. Published-then-removed fell from 4.6% (2024) to 2.5% (2025) after the Oct 2024 flip-flop fix. Published slipped from about 12 to about 10 to 11% in 2026.
-- Author type, Mar to Aug 2026 (main population): Under-rated rose for human notes (19.9% to 25.4%) and AI notes (21.6% to 32.8%); about 85% of the 8.6-point overall rise is within-type and about 15% is AI notes growing from 17% to 46% of notes. Median ratings per note: human 28 (Jan 2026) to 15 (Aug); AI 29 to 9. So rating attention is spread thinner for everyone.
-- AI vs. other notes, Jul to Oct 2026 (S2, deleted included): Published 9 to 10% for AI vs. 5 to 7% for others; Under-rated 29 to 31% vs. 26.5 to 27.6%. Surviving AI notes (main population) look better (Published 11 to 13%), so deletion flatters AI.
-- AI authors wrote about 56% of Helpful notes created in June 2026 (the paper's Community Writer alone: 52%) and 44.7% of all notes (Community Writer: 41%).
-- RQ1 sample (first eligible 2026-08-13 to 10-12): 395,951 posts; highest feed reached: XL only 259,500, Large 113,663, Small/in-app 22,788. Among posts with no note at first eligibility, a first note within 72 hours: XL only 10.0%, Large 36.1%, Small/in-app 66.6%; when a note comes it is fast (median 0.2 to 0.8 hours); AI wrote 56 to 72% of first notes within 24 hours.
-- RQ1b (in-app group, 22,788 posts): 35.3% already had a note before display; of the 14,739 without one, 46.3% got a first note within 6 hours of display, 52.4% within 24 hours, 53.6% within 72 hours; AI wrote 53.7% of those 24-hour first notes.
-- AI ratings gap (main population, created May to Sep 2026): AI notes get 0.46 times the mean ratings of human notes (28.6 vs. 62.0; medians 10 vs. 16; 50.2% vs. 60.9% reach 10+ ratings). The gap holds within every latency bucket, for first and later notes, for regular notes, and at every request level (median ratings AI vs. human: no request 6 vs. 8, XL only 7 vs. 19, Large 8 vs. 25, Small/in-app 26 vs. 56); adjusting for these leaves the rate ratio at 0.46. Notification-driven (population-sampled) ratings are about 3% of ratings for both. Not explained by the data: post views, the AI label raters see, and rating-queue routing.
-- Aug 2024 step: unrated notes disappear from 2024-07-25 (0 ratings: 7 to 8% to 0.3%), so Under-rated falls from 23.1% (Jul) to 18.0% (Aug). Ratings per new note also rose from about 63 to 67 (Jan to Jun 2024) to 91 to 94 (Aug to Oct 2024). Across periods, Under-rated moves opposite to ratings per new note: 24.6% at 67 (Jun 2024), 18 to 19% at 91 to 94 (Aug to Oct 2024), 28.8% at about 42 (Aug 2026).
-- Validation: 82.2% of notes never left NMR by 2025-06-25 (Gong & Wu: 83.1%); 11.4% ever Helpful by 2025-03-31 (DDIA: over 90% never published, i.e. currently Helpful).
-- Deleted-like notes are 9.7% of the main window; 2.7% of them are Helpful vs. 9.4% of the rest.
+- Validation: 82.2% of notes never left NMR by 2025-06-25 (Gong & Wu: 83.1%); 11.4% ever Helpful by 2025-03-31 (DDIA: over 90% never published, meaning currently Helpful).
+- Jul 2024 data break: from notes created 2024-07-25, unrated notes fall from about 8% to 0.3%, so Under-rated drops from 23.1% to 18.0%; the main window is unaffected.
+- Published-then-removed fell from 4.6% (2024) to 2.5% (2025) and 2.1% (2026) after the Oct 2024 flip-flop fix.
+- Deleted-like notes are 9.7% of the main window; 2.7% of them are Helpful vs. 9.4% of the rest; about 20% of AI notes are deleted since Apr 2026.
+- Robustness: excluding unlocked notes or the Jul to Sep 2024 cohorts changes fate shares by 1.0 point at most.
+- Full output tables are in `data/derived/*.md` (fates, monthly, author type, RQ1, ratings gap, sensitivity).
 
 ## E. Log
 
 - 2026-10-29: Data downloaded, converted, and checked; week-1 decisions confirmed by the team.
 - 2026-10-29: Request file found to be post-level; RQ1 redesigned. The August 2026 "jump" was a retention window, not a rollout.
+- 2026-10-29: Findings agreed: one answer and supporting points per research question (W3-4).
