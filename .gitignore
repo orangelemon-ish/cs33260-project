@@ -21,3 +21,14 @@ __pycache__/
 .vscode/
 .idea/venv/
 venv/
+.tmp_duckdb/
+.checks_tmp/
+.ratings_scratch/
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.toc

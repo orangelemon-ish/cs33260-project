@@ -39,6 +39,7 @@ Logged = decided. Open items sit at the end of each week. The long Week 1 versio
 1. **Most requested posts get no note.** Within 72 hours of the first request: XL only 10.0%, Large 36.1%, Small/in-app 66.6%. Higher request levels also mark more visible posts. *(Fig 4a, Table 2)*
 2. **When a note comes, it comes fast.** Median 0.2 to 0.8 hours; about 80% of notes on XL-only and Large posts arrive in the first hour; AI wrote 56 to 72% of first notes within a day. *(Fig 4a)*
 3. **At in-app display, about half still get a first note within a day.** 35.3% already had one; of the other 14,739 posts, 46.3% got one within 6 hours and 52.4% within 24 hours. AI first notes plateau near 28% within an hour; other first notes rise steadily to about 24% by 24 hours. *(Fig 4b)*
+4. **Request signal ties the two questions together.** Notes on posts that reached the Small feed are Published 15.8% of the time and Under-rated 10.0%, against 9 to 11% and 27 to 37% on posts with weaker or no request signal; the failures there shift to Unresolved (64.3%). *(Table 4)*
 
 **Limits.** Observational data with no post views; deleted AI notes (about 20%) are missing from first-note timing; AI authors identified by current enrollment state; scoring rules changed many times; the request file is post-level with about 75 days of coverage.
 
@@ -140,15 +141,16 @@ Logged = decided. Open items sit at the end of each week. The long Week 1 versio
 
 | ID | Decision | Notes |
 |---|---|---|
-| W5-1 | **Video plan:** 3 minutes at most, a narrated slideshow of 7 slides built from the paper's figures, with the three of us speaking in turn, in plain conversational language. | Script and deck cover every main finding in the paper and are checked against it: `community_notes_video.pptx` and `video_script.md` (about 2:55). |
+| W5-1 | **Video plan:** 3 minutes at most, a narrated slideshow of 8 slides built from the paper's figures and tables, with the three of us speaking in turn, in plain conversational language. | Deck and script cover every main finding in the paper, including fates by request level: `community_notes_video.pptx` and `video_script.md` (about 2:44 at 150 words a minute, 2:53 at 145). |
+| W5-2 | **Paper additions after the instructor feedback:** a limitations sentence (no Cox model, language splits or requester reliability), a paragraph comparing directions with Chuai, Pilarski and Pröllochs, and Gong and Wu, and Table 4, fate shares by the request level of a note's post (`19_fates_by_request_level.py`), also stated in the abstract and introduction. | The paper is 6 pages with appendices. The video is unchanged. A `\clearpage` before `\end{document}` stops the last tables from being dropped, and the appendix text and tables were tightened so no column has blank gaps. |
+| W5-3 | **The pipeline is packaged as a README folder** (`pipeline/`: scripts, paper source, decisions, requirements, run order that regenerates every figure). | No raw data included; no license chosen yet. |
+| W5-4 | **The paper is final:** 6 pages in Overleaf with the real fonts, all tables and figures placed, no blank gaps. | Confirmed by the team. The PDF is downloaded from Overleaf. |
 
 ### Open items
 
 - Check how the course wants the video submitted (file or link).
-- Step 2: team reviews the script and slides.
-- Step 3: record.
-- Step 4: trim to length, export.
-- Step 5: final submission checklist (paper PDF, video).
+- Team reviews the script and slides, records, trims to 3 minutes.
+- Final submission: paper PDF from Overleaf, video, optional `pipeline/` repository (choose a license first).
 - Optional: check X's terms of use for the public data.
 
 ## C. Changes from the proposal
@@ -166,6 +168,7 @@ Logged = decided. Open items sit at the end of each week. The long Week 1 versio
 - Jul 2024 data break: from notes created 2024-07-25, unrated notes fall from about 8% to 0.3%, so Under-rated drops from 23.1% to 18.0%; the main window is unaffected.
 - Published-then-removed fell from 4.6% (2024) to 2.5% (2025) and 2.1% (2026) after the Oct 2024 flip-flop fix.
 - Deleted-like notes are 9.7% of the main window; 2.7% of them are Helpful vs. 9.4% of the rest; about 20% of AI notes are deleted since Apr 2026.
+- Notes by the request level of their post (created 2026-08-13 to 09-06, 66,322 notes): Published 9.7% (none), 9.3% (XL only), 11.1% (Large), 15.8% (Small / in-app); Under-rated 36.7, 31.3, 27.4, 10.0%; Unresolved 47.9, 54.1, 55.7, 64.3%; median ratings 8, 10, 12, 35; AI share 32, 60, 61, 56%. At every level AI notes are Published and Under-rated more often than human notes (surviving notes).
 - Robustness: excluding unlocked notes or the Jul to Sep 2024 cohorts changes fate shares by 1.0 point at most.
 - Full output tables are in `data/derived/*.md` (fates, monthly, author type, RQ1, ratings gap, sensitivity).
 
