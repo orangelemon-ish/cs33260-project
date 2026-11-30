@@ -19,7 +19,7 @@ __pycache__/
 # OS / editor
 .DS_Store
 .vscode/
-.idea/venv/
+.idea/
 venv/
 .tmp_duckdb/
 .checks_tmp/
@@ -32,3 +32,6 @@ venv/
 *.bbl
 *.blg
 *.toc
+
+# Video narration script (kept local)
+video/video_script*.md
