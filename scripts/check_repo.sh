@@ -29,7 +29,7 @@ for f in monthly_fates_main.csv monthly_fates_s2.csv sensitivity_monthly.csv rq2
   [ -e "results/$f" ] && ok "results/$f present" || bad "results/$f missing (copy it from data/derived/)"
 done
 ls video/*.pptx >/dev/null 2>&1 && ok "slides present in video/" || bad "no .pptx in video/"
-ls video/video_script.md >/dev/null 2>&1 && ok "video_script.md present in video/" || bad "video/video_script.md missing"
+ls video/video_script*.md >/dev/null 2>&1 && ok "video script present in video/ (local copy)" || note "no video script in video/ (fine if it is git-ignored and not on this machine)"
 
 # 3. nothing that must not be public
 bad_files=$(git ls-files | grep -E '^(data|tools|venv)/|\.parquet$|\.tsv$|\.zip$|\.duckdb')
