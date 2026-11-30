@@ -1,0 +1,288 @@
+\documentclass[sigconf,nonacm]{acmart}
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\emergencystretch=1em
+\renewcommand{\topfraction}{0.9}\renewcommand{\dbltopfraction}{0.9}\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.7}\renewcommand{\dblfloatpagefraction}{0.7}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+
+\begin{document}
+
+\title{More Notes, Fewer Ratings: Why Community Notes Fail as AI Writers Scale}
+
+\author{Luke Smith}
+\affiliation{\institution{University of Chicago}\city{Chicago}\state{IL}\country{USA}}
+\email{lukesmith34@uchicago.edu}
+\author{Avni Gupta}
+\affiliation{\institution{University of Chicago}\city{Chicago}\state{IL}\country{USA}}
+\email{avnig@uchicago.edu}
+\author{Lawrence Li}
+\affiliation{\institution{University of Chicago}\city{Chicago}\state{IL}\country{USA}}
+\email{tianyuli0126@uchicago.edu}
+
+\begin{abstract}
+X's Community Notes show a note only when raters who usually disagree both find it helpful, and most notes never reach that bar. Two changes since 2024 may alter why: a feature that lets users request notes, and AI writers admitted in September 2025. Using X's public data (3.5M notes, 240M ratings and 518K requested posts through October 2026), we ask why notes fail (RQ2) and whether requests lead to fast notes (RQ1). Only 11.4\% of notes in our main window are Published, and about 82\% never receive any verdict. Through early 2026 most failures were notes that were rated but never resolved; since April 2026 notes increasingly lack enough ratings. Rating attention thinned for human and AI notes alike while AI writers grew to about half of all notes. Most requested posts never get a note; when one comes it is fast and mostly AI-written, and human first notes keep arriving over the following day. Notes on posts with a strong request signal are rarely under-rated (10\% vs.\ 27--37\%), but most of those that fail do so for lack of agreement. The data are observational and contain no post views.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+Platforms are turning to crowds to fact-check at scale. X's Community Notes lets volunteers write notes on posts and rate each other's notes, and Meta, TikTok and YouTube have begun using similar designs~\cite{Gong26}. A note appears publicly only when raters who usually disagree both rate it helpful~\cite{Wojcik22}. Notes that do appear reduce the spread of misleading posts, but often arrive late~\cite{Nature26}, and most notes never appear: over 90\% of notes written through early 2025 had not been published~\cite{DDIA25}.
+
+Two changes since then may have changed why notes fail. In 2024 X let any eligible user \emph{request} a note on a post, which alerts experienced writers once enough requests accumulate~\cite{Chuai26}. And in September 2025 X began admitting AI writers through an API; by June 2026 the largest AI client wrote a large share of the notes that were shown~\cite{Miller26}. Earlier studies of requests used data that ended in mid-2025, before AI writers, and, to our knowledge, none separates notes that lacked ratings from notes that were rated but never resolved.
+
+We ask two questions on X's public data through October 2026. \textbf{RQ2:} why do proposed notes fail to become Helpful, and has that changed? \textbf{RQ1:} do requests lead to fast notes? We classify every note into one of six fates, which lets us separate notes that too few people rated from notes that at least five people rated but that never reached agreement.
+
+Our main findings are as follows. Only 11.4\% of notes are Published. Through early 2026 the largest failure group was notes that were rated but never resolved; since about April 2026 notes increasingly fail for lack of ratings, as rating attention thinned for human and AI notes alike and AI writers grew to about half of all notes. AI notes got fewer ratings than human notes only after AI writers reached scale, from about March and April 2026. For requests, most requested posts never get a note; where one arrives it is fast and mostly AI-written, and human first notes keep arriving over the following day. Notes on posts with the strongest request signal fare better on ratings, with 15.8\% Published and 10.0\% Under-rated (9--11\% and 27--37\% elsewhere), but most that fail do so for lack of agreement (64.3\% Unresolved). Our analysis is descriptive and observational.
+
+\section{Related Work}
+\textbf{Effects of notes, and their timing.} Field studies find that attached notes reduce engagement with and the spread of misleading posts~\cite{Slaughter25,Chuai24}; one reports a 46\% drop in reposts after a note is attached~\cite{Slaughter25}. A difference-in-differences study of 237{,}180 cascades finds a 61.2\% average reduction in subsequent spread but a system-wide reduction of only 14.9\%, because notes often appear too late~\cite{Nature26}. Our question is upstream: whether and when notes get attached at all.
+
+\textbf{Which notes get published.} Over 90\% of 1.76 million notes written through early 2025 had not been published~\cite{DDIA25}. Contributors favor highly visible and political posts~\cite{Pilarski24}, partisanship shapes how notes are rated~\cite{Allen22}, and notes that cite unbiased sources are rated more helpful~\cite{Solovev25}. We add a decomposition of failure into notes that lacked ratings and notes that were rated but never resolved, and its change over time.
+
+\textbf{Requests.} Chuai et al.\ analyze 98{,}685 requested posts: notes usually appear before the fifth request, and only about 12\% of requested posts receive a note plausibly fostered by requests, from top writers~\cite{Chuai26}. Pilarski and Pr\"ollochs find that requests concentrate on highly visible posts and that displaying a request speeds up Top Writers' notes~\cite{Pilarski26}. Gong and Wu relate request alerts to higher odds that a note becomes Helpful and to more political content~\cite{Gong26}. All three used per-request dumps that end in mid-2025; our request file is post-level and covers the AI-writer era.
+
+\textbf{AI writers.} Miller et al.\ describe the AI Note Writer API, open since 2025-09-02, and report that its largest client wrote 41\% of proposed notes and 52\% of Helpful notes in June 2026~\cite{Miller26}. The authors belong to the Community Notes team, so these figures are self-reported. We measure the same shift in the public data and ask how it relates to ratings and to failure.
+
+\section{Data and Methods}
+\subsection{Data}
+We use X's public Community Notes data download~\cite{CNdata}: notes, ratings, note status history, user enrollment, and note requests. Our snapshot was downloaded on 2026-10-29 and covers activity through 2026-10-26. It holds 3.25M notes, 3.46M notes in the status history, 240.3M ratings, 1.51M enrollment records, and 517{,}786 requested posts. All identifiers are hashed. We converted the files to Parquet and analyzed them with DuckDB and Python. The request file is post-level: it gives the times at which a post met each request-feed criterion, but no requester identifiers or request counts, and it keeps only about the last 75 days, so complete coverage starts on 2026-08-13.
+
+\subsection{Note-level analysis (RQ2)}
+\textbf{Population.} The main population is notes that appear in both the notes table and the status history and that their author classified as potentially misleading (other notes almost never become Helpful: 2 of 603{,}428). The main window is notes created from 2024-12-13 to 2026-09-06 (1.22M notes). It starts when status stabilization began for notes decided by the Expansion model and ends before the 2026-09-21 Not Helpful rule, which applied to notes still being scored. An extended series runs from 2023-02-01, and the last cohort (created 2026-09-07 to 2026-10-11) is shown separately. Because AI writers delete many of their own notes, which then vanish from the notes table, every author comparison is repeated on S2, all 1.63M status-history notes in the window with no class filter.
+
+\textbf{Final status and ratings.} X freezes a note's status about two weeks after creation~\cite{CNranking} (median lag 14.0 days; 94\% of notes are locked). We take the locked status as final, falling back to the current status for unlocked notes, and count all ratings received up to the lock time.
+
+\textbf{Fates.} Each note receives one fate, in this order of precedence: \emph{Published} (final status Helpful); \emph{Published-then-removed} (Helpful at some point, not at the end); \emph{Rated not helpful} (never Helpful, and Not Helpful at the end or at some point); \emph{Near miss} (met the Helpful criteria but was held by a stability rule and ended Needs More Ratings; observable from 2024-08-01); \emph{Unresolved} (ended Needs More Ratings with at least 5 ratings); and \emph{Under-rated} (ended with fewer than 5 ratings). Five ratings is the documented minimum for any status. Since 2025-03-27 a note needs at least 5 raters on each side of the rater-viewpoint axis to become Helpful~\cite{CNranking}, which in practice means about 10 ratings~\cite{Miller26}, so we also report a strict Under-rated definition (fewer than 10 ratings from that date). AI authors are users whose enrollment state is \texttt{apiEarnedIn}~\cite{CNdata}, meaning they publish through the AI Note Writer API~\cite{Miller26}; this is their current state.
+
+\subsection{Request analysis (RQ1)}
+The sample is the 395{,}951 posts first eligible between 2026-08-13 and 2026-10-12, which leaves every post at least 13 days of follow-up. A post's first eligibility time approximates its first request. The request feeds are nested: a post enters the XL feed with a single explicit request, then Large, then Small with more request signal~\cite{Miller26}. The Small feed matches the in-app display criteria to within a minute for every post that has both times. Those criteria are at least $\max(4,\text{views}/25{,}000)$ requests, or 2 requests from users with a medium requestor score, or 1 from a user with a high score; Top Writers then see an alert for 24 hours~\cite{CNrequests}. We group posts by the highest feed reached. ``At risk'' means no note existed when the clock started. Our outcome is the share of at-risk posts that receive a first note within 6, 24, and 72 hours, reported as cumulative curves, once from first eligibility (RQ1a, by feed level) and once from in-app eligibility for the display group (RQ1b), split by whether the first note's author is an AI writer. First notes come from the notes table, so deleted notes are missing; we also repeat the analysis ignoring media notes. To tie the two questions together we also report the fates of notes created 2026-08-13 to 2026-09-06 by the highest feed their post reached. The analysis is descriptive: posts that gather more requests are also more visible, so we make no causal claims.
+
+\subsection{Validation}
+The note-level pipeline reproduces published figures. In our data 82.2\% of notes created by 2025-06-25 never left Needs More Ratings, against 83.1\% reported by Gong and Wu~\cite{Gong26}, and 11.4\% of notes created by 2025-03-31 were ever Helpful, consistent with the finding that over 90\% of notes are not currently published~\cite{DDIA25}. Excluding unlocked notes, or the July to September 2024 cohorts, changes the fate shares by at most 1.0 point (Appendix~\ref{app:sens}).
+
+\section{Results}
+\subsection{RQ2: Why do notes fail?}
+\textbf{Most notes get no verdict.} Only 11.4\% of notes in the main population are Published (8.8\% when deleted and not-misleading notes are included; Table~\ref{tab:fates}). About 82\% never reach a verdict, that is, never hold Helpful or Not Helpful status: 58.4\% are Unresolved, 21.5\% Under-rated, and 1.9\% Near misses. Published-then-removed is 2.4\% of notes, about one in six of the notes that were ever Helpful, and it has fallen: 4.6\% of notes created in 2024, 2.5\% in 2025, and 2.1\% in 2026, after X's October 2024 change meant to reduce notes gaining and losing Helpful status.
+
+\begin{table}[t]
+\caption{Note fates in the main window (created 2024-12-13 to 2026-09-06). Main population: $n = 1{,}222{,}673$. S2 (deleted notes included, no class filter): $n = 1{,}634{,}642$.}
+\label{tab:fates}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Fate & Main (\%) & S2 (\%)\\
+\midrule
+Published & 11.4 & 8.8\\
+Published-then-removed & 2.4 & 1.9\\
+Rated not helpful & 4.3 & 6.3\\
+Near miss & 1.9 & 1.6\\
+Unresolved (5+ ratings) & 58.4 & 60.5\\
+Under-rated ($<$5 ratings) & 21.5 & 20.9\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The main reason shifted in 2026.} Figure~\ref{fig:fates} shows monthly shares. Through early 2026 the largest failure group is Unresolved: notes that enough people rated but that never reached consensus. The Under-rated share starts rising in February 2026 and jumps in April, from 20.2\% in March to 26.5\%, reaching 28.8\% in August (Figure~\ref{fig:strict}), while Unresolved falls from 59\% to 54\%. The five-rating threshold understates the shortfall, because since March 2025 a note effectively needs about 10 ratings. Under that strict definition, Under-rated rises from 33.1\% to 44.7\% over the same months and overtakes Unresolved (about 38\% in August) from about April. Under-rated depends only on rating counts, not on the scoring rules.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_monthly_fates}
+  \caption{Note fates by creation month (main population). Numbered dashed lines mark scoring-rule and system changes (Appendix~\ref{app:markers}); the purple line marks the first AI writers (2025-09-02); the grey area precedes the main window; hatched bars are the last partial month and the later cohort. Before 2024-08-01 Near miss is zero by construction, and from 2024-07-25 unrated notes disappear.}
+  \label{fig:fates}
+\end{figure*}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig2_underrated_strict}
+  \caption{Under-rated share by creation month: fewer than 5 ratings (baseline) and fewer than 10 ratings from 2025-03-27 (strict). The dashed line marks the change.}
+  \label{fig:strict}
+\end{figure}
+
+\textbf{Rating attention thinned for everyone.} Monthly ratings divided by new notes fell from roughly 114 (September 2025) to roughly 42 (August 2026). The median human-authored note went from 35 ratings (September 2025) to 15 (August 2026), and the Under-rated share of human notes rose from 17\% (January 2026) to 25\% (June 2026 onward; Figure~\ref{fig:author}). A shift-share split of the 8.6-point rise in Under-rated between March and August 2026 attributes 7.3 points to change within author type and 1.3 to AI notes growing from 17.5\% to 46.3\% of notes.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_author_type}
+  \caption{Human and AI-writer authors by creation month (main population). (a) Under-rated share with 95\% intervals; dotted lines include deleted notes (S2). (b) Median ratings per note. (c) AI share of notes; hatched bars are the last partial month and the later cohort. The dashed line marks the admission of AI writers (2025-09-02).}
+  \label{fig:author}
+\end{figure*}
+
+\textbf{AI writers are central, but their notes get fewer ratings once AI is at scale.} AI-writer accounts wrote under 1\% of notes in September 2025, 12\% in January 2026, 39\% in April, 44\% in May, and 46--51\% from June onward (Figure~\ref{fig:author}). They wrote about 56\% of the Helpful notes created in June 2026, consistent with the 52\% attributed to the Community Writer alone~\cite{Miller26}. AI notes get fewer ratings (median 10 vs.\ 16 for notes created May--September 2026; Table~\ref{tab:ai}). Counting deleted notes, however, AI notes are Published more often than human notes (9--10\% vs.\ 5--7\% in July--October 2026), and about one in five AI notes is deleted. The ratings gap is not constant: through February 2026 the median AI note matched or exceeded the median human note (43 vs.\ 30 ratings in October 2025), and the gap opened in March and April (17 vs.\ 21, then 8 vs.\ 19). Adjusting for how soon after the post the note appears, whether it is the first note on the post, media notes, and month leaves the AI rate ratio at 0.46 (95\% CI 0.45--0.47); the gap is also present at every level of request signal (Appendix~\ref{app:gap}).
+
+\begin{table}[t]
+\caption{AI-writer vs.\ human (other) authors. Ratings measures use the main population created May--September 2026; the last three rows use S2 for July--October 2026.}
+\label{tab:ai}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & AI & Human\\
+\midrule
+Notes & 151{,}521 & 177{,}386\\
+Mean ratings per note & 28.6 & 62.0\\
+Median ratings per note & 10 & 16\\
+Share with 10+ ratings & 50.2\% & 60.9\%\\
+Share with $<$5 ratings & 31.2\% & 24.8\%\\
+\midrule
+Published (S2) & 9--10\% & 5--7\%\\
+Under-rated (S2) & 29--31\% & 26.5--27.6\%\\
+Deleted (S2) & 18--22\% & 3--5\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{RQ1: Do requests lead to fast notes?}
+\textbf{Most requested posts get no note.} Of the 395{,}951 posts first eligible in the window, 24.2\% have a note at all. Among posts with no note at their first request, a first note arrives within 72 hours for 10.0\% of posts that never got past the XL feed, 36.1\% of those that reached Large, and 66.6\% of those that reached the Small feed (Figure~\ref{fig:rq1}a, Table~\ref{tab:rq1}). Posts that gather more requests are also more visible, so we do not read this ordering as an effect of requests.
+
+\textbf{When a note comes, it comes fast.} The median time to a first note is 0.2 hours for XL-only and Large posts and 0.8 hours for Small-feed posts, and about 80\% of the notes that ever arrive on XL-only and Large posts arrive within the first hour. AI writers wrote 56--72\% of the first notes that arrived within a day.
+
+\begin{table}[t]
+\caption{Share of at-risk posts with a first note within 6, 24 and 72 hours. Rows 1--3 start the clock at first eligibility, by highest feed reached; the last row starts at in-app eligibility. 95\% intervals are within $\pm$0.8 points.}
+\label{tab:rq1}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Group & At risk & 6 h & 24 h & 72 h & AI share\\
+\midrule
+XL only & 251{,}606 & 9.1\% & 9.8\% & 10.0\% & 70.7\%\\
+Large & 105{,}490 & 32.1\% & 35.3\% & 36.1\% & 72.2\%\\
+Small / in-app & 20{,}550 & 51.2\% & 64.4\% & 66.6\% & 56.0\%\\
+In-app display & 14{,}739 & 46.3\% & 52.4\% & 53.6\% & 53.7\%\\
+\bottomrule
+\end{tabular}
+\\[2pt]\footnotesize AI share = share of 24-hour first notes written by an AI writer.
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_rq1}
+  \caption{Share of at-risk posts with a first note by time since eligibility (log scale). (a) By highest feed reached. (b) Posts with no note when in-app display began, split by whether the first note's author is an AI writer.}
+  \label{fig:rq1}
+\end{figure*}
+
+\textbf{At display, about half still get a first note within a day.} Of the 22{,}788 posts that reached in-app display, 35.3\% already had a note. Of the other 14{,}739, 46.3\% received one within 6 hours and 52.4\% within 24 hours (Figure~\ref{fig:rq1}b). AI writers' first notes arrive within the first hour and plateau near 28\% of at-risk posts. First notes by others start slower and rise steadily, reaching about 24\% at 24 hours and then flattening, near the 24-hour alert window. Ignoring media notes changes the 24-hour shares by at most 0.9 points. These timings fit humans responding to the alert over the day, but we cannot separate that from the posts' underlying visibility.
+
+\textbf{Request signal and note fates.} Notes on posts that reached the Small feed are Published 15.8\% of the time, against 9.3--11.1\% on posts with weaker or no request signal, and are Under-rated only 10.0\% of the time, against 27--37\% (Table~\ref{tab:level}); their median is 35 ratings, against 8--12. The failures there shift to Unresolved (64.3\%), so where requests concentrate attention the bottleneck is agreement, not ratings. AI writers wrote 56--61\% of the notes on requested posts, against 32\% elsewhere. These are surviving notes, the level is the highest feed the post reached by the data cutoff, and posts with more requests are also more visible, so we read this as description, not as an effect of requests.
+
+\begin{table*}[t]
+\caption{Fates (\%) of notes by the request level of their post (main population, notes created 2026-08-13 to 2026-09-06, $n = 66{,}322$). Level is the highest request feed the post reached by the data cutoff; ``None in file'' includes posts requested before the file's window. Pub = Published, PtR = Published-then-removed, RNH = Rated not helpful, NM = Near miss, Unr = Unresolved, Und = Under-rated.}
+\label{tab:level}
+\small
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Request level & Notes & AI share & Pub & PtR & RNH & NM & Unr & Und & Median ratings\\
+\midrule
+None in file & 25{,}736 & 32\% & 9.7 & 1.5 & 3.3 & 0.8 & 47.9 & 36.7 & 8\\
+XL only & 11{,}816 & 60\% & 9.3 & 1.8 & 2.4 & 1.1 & 54.1 & 31.3 & 10\\
+Large & 18{,}605 & 61\% & 11.1 & 2.4 & 2.0 & 1.5 & 55.7 & 27.4 & 12\\
+Small / in-app & 10{,}165 & 56\% & 15.8 & 3.9 & 3.9 & 2.2 & 64.3 & 10.0 & 35\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Discussion and Limitations}
+\textbf{Rating capacity looks like the bottleneck.} AI writers expanded the supply of notes, but raters' attention did not grow with it: ratings per note fell for human and AI notes alike, and the share of notes that never reached enough ratings rose. This points to rating capacity, not note supply, as the binding constraint, and suggests that systems that add notes should also ration them or route ratings to the notes most likely to succeed, as the Community Writer's own filters aim to do~\cite{Miller26}. We describe the pattern; we cannot show that AI volume caused it.
+
+\textbf{Deleted notes matter.} Since April 2026 AI writers have deleted about a fifth of their notes, and deleted notes are mostly failures (2.7\% Helpful, against 9.4\% of surviving notes). Analyses of surviving, misleading-class notes alone overstate how often AI notes are Published (11--13\% in the main population vs.\ 9--10\% in S2, which includes deleted notes and notes of every class) and how often they are Under-rated (33--35\% vs.\ 29--31\%), so we report both populations.
+
+\textbf{Definitions matter.} Whether Under-rated or Unresolved is the main failure depends on whether the bar is 5 or about 10 ratings, so we report both. For requests, the alert coincides with a human response over about a day while AI notes arrive within an hour, but requests, post visibility and AI polling are intertwined, so we do not claim that requests cause the notes.
+
+\textbf{Earlier request studies.} Our timings agree in direction with earlier work, though we do not replicate their estimates. Chuai et al.\ found that notes typically precede the fifth request~\cite{Chuai26}; here 35.3\% of posts already had a note when display began and another 25.5\% received one between the first request and display. Pilarski and Pr\"ollochs found that displayed requests speed up Top Writers' notes~\cite{Pilarski26}, and human first notes in our data keep arriving over the day after display, although we cannot separate this from visibility. Gong and Wu link alerts to higher odds of Helpful status~\cite{Gong26}, in the direction of the higher Published share on posts with more request signal (Table~\ref{tab:level}).
+
+\textbf{Limitations.} The data are observational and contain no post views, so visibility may explain part of every pattern. The request file is post-level, covers only about 75 days and has no requester counts, unlike the dumps used in earlier work. We did not estimate within-post hazard models of alert effects as in Pilarski and Pr\"ollochs, split results by language, or model requester reliability: the request file has no requester identifiers or counts, and the data have no language field. First-note timings come from the notes table, which omits deleted notes, so the AI curve is probably understated. AI authorship is inferred from current enrollment state. ``Eligible'' means a post met the display criteria, not that anyone saw the alert. Scoring rules changed many times within our window, which we mark in Figure~\ref{fig:fates}. From 2024-07-25 nearly every note receives a rating, a break that our main window (from 2024-12-13) avoids. Ratings per new note is a rough ratio, since ratings arrive after a note is created.
+
+\section{Ethics}
+All data are public and pseudonymized. Note text can quote real people, so we do not redistribute raw note text, report only aggregates, and make no attempt to re-identify contributors, raters, or requesters. The data are released publicly by X for open analysis~\cite{CNdata}. Our estimates carry biases that readers should keep in mind: we observe only posts that people chose to flag, deleted notes are partly missing, and AI authorship is inferred from current enrollment state. Our findings describe a system and should not be used to rank, penalize, or suppress individual contributors or AI writers.
+
+\section{Conclusion}
+Most Community Notes never get a verdict. Through early 2026 the main reason was notes that were rated but never resolved; since April 2026 a growing share never gets enough ratings, and under a stricter 10-rating bar they are now the largest group, as AI writers raise the number of notes while rating attention thins. Where requests get a note it is usually fast and AI-written, and human first notes keep arriving over about a day. Platforms that scale note writing may need to scale, or ration, ratings too.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\appendix
+\section{Marker key and the July 2024 break}\label{app:markers}
+Table~\ref{tab:markers} lists the dashed lines in Figure~\ref{fig:fates} (from X's change log~\cite{CNranking}); the purple line is the first AI writer (2025-09-02). From notes created on 2024-07-25 nearly every note receives at least one rating: notes with no rating fall from about 7--8\% to 0.3\%, so Under-rated drops from 23.1\% (July 2024) to 18.0\% (August). Counting ratings in a fixed first 14 days gives the same shares within 0.4 points.
+
+\begin{table}[tb]
+\caption{Scoring-rule and system changes marked in Figure~\ref{fig:fates}. NMR = Needs More Ratings.}
+\label{tab:markers}
+\small
+\begin{tabular}{@{}rlp{0.66\columnwidth}@{}}
+\toprule
+\# & Date & Change\\
+\midrule
+1 & 2024-07-25 & Score only a subset of notes per run\\
+2 & 2024-08-12 & 30-minute stability hold; group models\\
+3 & 2024-10-07 & Flip-flop reduction model; extra rescoring\\
+4 & 2024-12-12 & Lock starts for Expansion notes\\
+5 & 2025-03-27 & Helpful needs 5+ raters per side\\
+6 & 2025-04-08 & Net Helpful ratings and ratio thresholds\\
+7 & 2025-05-28 & Baseline engagement intercept\\
+8 & 2025-06-30 & Baseline rater-independence intercept\\
+9 & 2025-11-10 & New Gaussian model in final scoring\\
+10 & 2026-06-30 & New group models set to NMR\\
+11 & 2026-07-28 & Gaussian model moved to Core groups\\
+12 & 2026-08-03 & Gaussian model for Expansion groups\\
+13 & 2026-09-21 & Not Helpful needs 3+ raters per side\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Ratings-gap checks}\label{app:gap}
+Table~\ref{tab:gap} shows median ratings per note within each factor we could observe; the AI median is lower in every row. Media notes are human-only. Ratings arrive at similar speed (median 0.21 vs.\ 0.18 hours to the first rating), and notification-driven (population-sampled) ratings are 2.9\% and 2.3\% of ratings. A Poisson regression with robust standard errors gives an AI rate ratio of 0.46 (95\% CI 0.45--0.47), 0.42 (0.41--0.43) adding latency, and 0.46 (0.45--0.47) adding first note, other notes, media and month. Among surviving notes, at every request level AI notes are Published more often than human notes (none, XL only, Large, Small / in-app: 13.6 vs.\ 7.9\%, 10.0 vs.\ 8.4, 11.5 vs.\ 10.4, 18.6 vs.\ 12.3) and Under-rated more often (40.9 vs.\ 34.7\%, 38.7 vs.\ 20.4, 34.0 vs.\ 17.0, 11.2 vs.\ 8.5).
+
+\begin{table}[tb]
+\caption{Median ratings per note, AI vs.\ human authors (main population, created May--September 2026; request levels from 2026-08-13).}
+\label{tab:gap}
+\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Factor & Group & AI & Human\\
+\midrule
+Latency after post & under 15 min & 8 & 10\\
+ & 15--60 min & 9 & 14\\
+ & 1--6 h & 12 & 22\\
+ & 6--24 h & 8 & 17\\
+ & over 24 h & 7 & 9\\
+Position on post & first note & 9 & 14\\
+ & later note & 11 & 25\\
+Note type & regular note & 10 & 15\\
+Request signal & none in file & 6 & 8\\
+ & XL only & 7 & 19\\
+ & Large & 8 & 25\\
+ & Small / in-app & 26 & 56\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Sensitivity runs}\label{app:sens}
+Table~\ref{tab:sens} repeats the fate shares under alternative choices. Excluding unlocked notes, or the late-locked July to September 2024 cohorts, moves no share by more than 1.0 point, and the strict Under-rated rule moves 10.7 points from Unresolved to Under-rated.
+
+\begin{table}[tb]
+\caption{Fate shares (\%) under alternative choices; abbreviations as in Table~\ref{tab:level}.}
+\label{tab:sens}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Variant & Pub & PtR & RNH & NM & Unr & Und & $n$\\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Main window}}\\
+Baseline & 11.4 & 2.4 & 4.3 & 1.9 & 58.4 & 21.5 & 1.22M\\
+Locked only & 11.3 & 2.3 & 4.4 & 1.7 & 58.7 & 21.5 & 1.19M\\
+Strict Under-rated & 11.4 & 2.4 & 4.3 & 1.9 & 47.7 & 32.2 & 1.22M\\
+S2 (deleted, all classes) & 8.8 & 1.9 & 6.3 & 1.6 & 60.5 & 20.9 & 1.63M\\
+\multicolumn{8}{@{}l}{\emph{Notes created in 2024}}\\
+All of 2024 & 12.1 & 4.6 & 4.4 & 0.4 & 56.1 & 22.4 & 744K\\
+Excl.\ Jul--Sep & 12.3 & 4.8 & 4.3 & 0.3 & 55.1 & 23.2 & 553K\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\end{document}
