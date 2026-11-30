@@ -47,7 +47,7 @@ else
 fi
 s=$(ls video/*.pptx 2>/dev/null | head -1)
 if [ -n "$s" ]; then
-  k=$(unzip -l "$s" | grep -c 'ppt/slides/slide[0-9]*\.xml'); [ "$k" -eq 8 ] && ok "slides have 8 slides" || bad "slides have $k slides (expected 8)"
+  k=$(unzip -l "$s" | grep -c 'ppt/slides/slide[0-9]*\.xml'); [ "$k" -eq 11 ] && ok "slides have 11 slides" || bad "slides have $k slides (expected 11)"
 fi
 
 # 5. README mentions every script
